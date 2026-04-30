@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  oracle-db:
+    image: gvenzl/oracle-xe:latest
+    container_name: oracle-db-p2
+    environment:
+      - ORACLE_PASSWORD=${DB_PASSWORD}  # Contraseña para SYS, SYSTEM y PDBADMIN
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./ddl.sql:/container-entrypoint-initdb.d/ddl.sql
+
+volumes:
+  oracle_data:
