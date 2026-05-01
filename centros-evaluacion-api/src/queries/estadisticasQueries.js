@@ -83,7 +83,29 @@ ORDER BY Calificacion_Ponderada DESC
 FETCH FIRST 10 ROWS ONLY
 `;
 
+const getPreguntaMenoresAciertos = `
+WITH EstadisticasPreguntas AS (
+    SELECT 
+        pt.Id,
+        pt.PreguntaTexto,
+        COUNT(ept.Id) AS Total_Respuestas,
+        SUM(CASE WHEN ept.Respuesta = pt.RespuestaCorrecta THEN 1 ELSE 0 END) AS Aciertos
+    FROM proyecto_schema.PreguntaTeorica pt
+    JOIN proyecto_schema.EvaluacionPTeoricas ept ON pt.Id = ept.PreguntaTeorica_Id
+    GROUP BY pt.Id, pt.PreguntaTexto
+)
+SELECT 
+    PreguntaTexto AS Pregunta_Critica,
+    Total_Respuestas,
+    Aciertos,
+    ROUND((Aciertos * 100.0) / NULLIF(Total_Respuestas, 0), 2) AS Porcentaje_Aciertos
+FROM EstadisticasPreguntas
+ORDER BY Porcentaje_Aciertos ASC
+FETCH FIRST 1 ROWS ONLY
+`;
+
 module.exports = {
     getEstadisticasByCentroAndEscuela,
     getRankingEvaluaciones,
+    getPreguntaMenoresAciertos,
 };

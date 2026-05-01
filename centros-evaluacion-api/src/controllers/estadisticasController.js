@@ -24,6 +24,19 @@ class EstadisticasController {
             res.status(500).json({ error: 'Error al obtener el ranking de evaluaciones' });
         }
     }
+
+    async getPreguntaMenoresAciertos(req, res) {
+        try {
+            const data = await estadisticasService.getPreguntaMenoresAciertos();
+            if (!data) {
+                return res.status(404).json({ message: 'No se encontraron datos de preguntas' });
+            }
+            res.json(data);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: 'Error al obtener la pregunta con menores aciertos' });
+        }
+    }
 }
 
 module.exports = new EstadisticasController();

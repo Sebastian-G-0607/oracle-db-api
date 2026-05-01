@@ -8,6 +8,10 @@ class EstadisticasService {
     async getRankingEvaluaciones() {
         return await estadisticasRepository.getRankingEvaluaciones();
     }
+
+    async getPreguntaMenoresAciertos() {
+        return await estadisticasRepository.getPreguntaMenoresAciertos();
+    }
 }
 
 module.exports = new EstadisticasService();
