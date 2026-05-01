@@ -149,7 +149,7 @@
 							"variable": [
 								{
 									"key": "Id",
-									"value": "2"
+									"value": "1"
 								}
 							]
 						}
@@ -166,6 +166,15 @@
 					"request": {
 						"method": "GET",
 						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
 						"url": {
 							"raw": "http://localhost:3000/api/departamentos",
 							"protocol": "http",
@@ -1847,6 +1856,84 @@
 								}
 							]
 						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "ESTADISTICAS",
+			"item": [
+				{
+					"name": "ESTADISTICAS por centro y escuela",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Guatemala\",\n    \"codigo\": \"01\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:3000/api/estadisticas/:centro/:escuela",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"api",
+								"estadisticas",
+								":centro",
+								":escuela"
+							],
+							"variable": [
+								{
+									"key": "centro",
+									"value": "1"
+								},
+								{
+									"key": "escuela",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ESTADISTICAS ranking de evaluaciones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/api/estadisticas/menor-aciertos",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"api",
+								"estadisticas",
+								"menor-aciertos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ESTADISTICAS menor aciertos",
+					"request": {
+						"method": "GET",
+						"header": []
 					},
 					"response": []
 				}
