@@ -26,6 +26,8 @@ BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Centro CASCADE CONSTRAINTS';
 /
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.CentroEvaluacion CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Correlativo CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+/
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Departamento CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Escuela CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
@@ -38,23 +40,11 @@ BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.EvaluacionPTeoricas CASCADE 
 /
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.InstruccionPractica CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
-BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Instructor CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
-/
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Municipio CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
-/
-BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.PreguntaRespuesta CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.PreguntaTeorica CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Registro CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
-/
-BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.Respuesta CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
-/
-BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.TipoLicencia CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
-/
-BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.TipoTramite CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
-/
-BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.UsuarioPersonal CASCADE CONSTRAINTS'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
 
 -- predefined type, no DDL - MDSYS.SDO_GEOMETRY
@@ -62,9 +52,8 @@ BEGIN EXECUTE IMMEDIATE 'DROP TABLE proyecto_schema.UsuarioPersonal CASCADE CONS
 
 CREATE TABLE proyecto_schema.Centro 
     ( 
-     Id        INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Nombre    VARCHAR2 (50)  NOT NULL , 
-     Direccion VARCHAR2 (100)  NOT NULL 
+     Id     INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Nombre VARCHAR2 (100)  NOT NULL 
     ) 
 ;
 
@@ -73,29 +62,43 @@ ALTER TABLE proyecto_schema.Centro
 
 CREATE TABLE proyecto_schema.CentroEvaluacion 
     ( 
-     Centro_Id  INTEGER  NOT NULL , 
-     Escuela_Id INTEGER  NOT NULL 
+     Id         INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Escuela_Id INTEGER  NOT NULL , 
+     Centro_Id  INTEGER  NOT NULL 
     ) 
 ;
 
 ALTER TABLE proyecto_schema.CentroEvaluacion 
-    ADD CONSTRAINT CentroEvaluacion_PK PRIMARY KEY ( Escuela_Id, Centro_Id ) ;
+    ADD CONSTRAINT CentroEvaluacion_PK PRIMARY KEY ( Id ) ;
+
+CREATE TABLE proyecto_schema.Correlativo 
+    ( 
+     Id        INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Fecha     DATE  NOT NULL , 
+     No_Examen INTEGER  NOT NULL 
+    ) 
+;
+
+ALTER TABLE proyecto_schema.Correlativo 
+    ADD CONSTRAINT Correlativo_PK PRIMARY KEY ( Id ) ;
 
 CREATE TABLE proyecto_schema.Departamento 
     ( 
-     Nombre VARCHAR2 (50)  NOT NULL 
+     Id     INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Nombre VARCHAR2 (50)  NOT NULL , 
+     Codigo VARCHAR2 (10)  NOT NULL 
     ) 
 ;
 
 ALTER TABLE proyecto_schema.Departamento 
-    ADD CONSTRAINT Departamento_PK PRIMARY KEY ( Nombre ) ;
+    ADD CONSTRAINT Departamento_PK PRIMARY KEY ( Id ) ;
 
 CREATE TABLE proyecto_schema.Escuela 
     ( 
-     Id                     INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Nombre                 VARCHAR2 (50)  NOT NULL , 
-     Direccion              VARCHAR2 (100)  NOT NULL , 
-     Numero_de_autorizacion VARCHAR2 (15)  NOT NULL 
+     Id        INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Nombre    VARCHAR2 (100)  NOT NULL , 
+     Direccion VARCHAR2 (200)  NOT NULL , 
+     Acuerdo   VARCHAR2 (50)  NOT NULL 
     ) 
 ;
 
@@ -104,16 +107,16 @@ ALTER TABLE proyecto_schema.Escuela
 
 CREATE TABLE proyecto_schema.Evaluacion 
     ( 
-     Id                INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Correlativo       INTEGER  NOT NULL , 
-     Fecha             DATE  NOT NULL , 
-     ResultadoTeorico  INTEGER , 
-     ResultadoPractico INTEGER , 
-     Centro_Id         INTEGER  NOT NULL , 
-     Instructor_Id     INTEGER  NOT NULL , 
-     Registro_Id       INTEGER  NOT NULL 
+     Id              INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Registro_Id     INTEGER  NOT NULL , 
+     Correlativo_Id  INTEGER  NOT NULL , 
+     Escuela_Id      INTEGER  NOT NULL , 
+     Centro_Id       INTEGER  NOT NULL , 
+     Municipio_Id    INTEGER  NOT NULL , 
+     Departamento_Id INTEGER  NOT NULL 
     ) 
 ;
+
 CREATE UNIQUE INDEX proyecto_schema.Evaluacion__IDX ON proyecto_schema.Evaluacion 
     ( 
      Registro_Id ASC 
@@ -125,74 +128,60 @@ ALTER TABLE proyecto_schema.Evaluacion
 
 CREATE TABLE proyecto_schema.EvaluacionPPracticas 
     ( 
-     Resultado              INTEGER , 
+     Id                     INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
      InstruccionPractica_Id INTEGER  NOT NULL , 
-     Evaluacion_Id          INTEGER  NOT NULL 
+     Evaluacion_Id          INTEGER  NOT NULL , 
+     Nota                   INTEGER  NOT NULL 
     ) 
 ;
 
 ALTER TABLE proyecto_schema.EvaluacionPPracticas 
-    ADD CONSTRAINT EvaluacionPPracticas_PK PRIMARY KEY ( InstruccionPractica_Id ) ;
+    ADD CONSTRAINT EvaluacionPPracticas_PK PRIMARY KEY ( Id ) ;
 
 CREATE TABLE proyecto_schema.EvaluacionPTeoricas 
     ( 
-     Resultado          INTEGER , 
+     Id                 INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
      PreguntaTeorica_Id INTEGER  NOT NULL , 
-     Evaluacion_Id      INTEGER  NOT NULL 
+     Evaluacion_Id      INTEGER  NOT NULL , 
+     Respuesta          VARCHAR2 (1)  NOT NULL 
     ) 
 ;
 
 ALTER TABLE proyecto_schema.EvaluacionPTeoricas 
-    ADD CONSTRAINT EvaluacionPTeoricas_PK PRIMARY KEY ( PreguntaTeorica_Id ) ;
+    ADD CONSTRAINT EvaluacionPTeoricas_PK PRIMARY KEY ( Id ) ;
 
 CREATE TABLE proyecto_schema.InstruccionPractica 
     ( 
-     Id          INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Instruccion VARCHAR2 (300)  NOT NULL , 
-     Valor       INTEGER  NOT NULL 
+     Id            INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     PreguntaTexto VARCHAR2 (300)  NOT NULL , 
+     Punteo        INTEGER  NOT NULL 
     ) 
 ;
 
 ALTER TABLE proyecto_schema.InstruccionPractica 
     ADD CONSTRAINT InstruccionPractica_PK PRIMARY KEY ( Id ) ;
 
-CREATE TABLE proyecto_schema.Instructor 
-    ( 
-     Id        INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Nombres   VARCHAR2 (100)  NOT NULL , 
-     Apellidos VARCHAR2 (100)  NOT NULL 
-    ) 
-;
-
-ALTER TABLE proyecto_schema.Instructor 
-    ADD CONSTRAINT Instructor_PK PRIMARY KEY ( Id ) ;
-
 CREATE TABLE proyecto_schema.Municipio 
     ( 
-     Nombre VARCHAR2 (50)  NOT NULL 
+     Id              INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Nombre          VARCHAR2 (50)  NOT NULL , 
+     Codigo          VARCHAR2 (10)  NOT NULL , 
+     Departamento_Id INTEGER  NOT NULL 
     ) 
 ;
 
 ALTER TABLE proyecto_schema.Municipio 
-    ADD CONSTRAINT Municipio_PK PRIMARY KEY ( Nombre ) ;
-
-CREATE TABLE proyecto_schema.PreguntaRespuesta 
-    ( 
-     Respuesta_Id       INTEGER  NOT NULL , 
-     PreguntaTeorica_Id INTEGER  NOT NULL , 
-     EsCorrecta         CHAR (1)  NOT NULL 
-    ) 
-;
-
-ALTER TABLE proyecto_schema.PreguntaRespuesta 
-    ADD CONSTRAINT PreguntaRespuesta_PK PRIMARY KEY ( Respuesta_Id, PreguntaTeorica_Id ) ;
+    ADD CONSTRAINT Municipio_PK PRIMARY KEY ( Id ) ;
 
 CREATE TABLE proyecto_schema.PreguntaTeorica 
     ( 
-     Id        INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Pregunta  VARCHAR2 (200)  NOT NULL , 
-     Valor     INTEGER  NOT NULL , 
-     ImagenRef BLOB 
+     Id                INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     PreguntaTexto     VARCHAR2 (300)  NOT NULL , 
+     RespuestaA        VARCHAR2 (200)  NOT NULL , 
+     RespuestaB        VARCHAR2 (200)  NOT NULL , 
+     RespuestaC        VARCHAR2 (200)  NOT NULL , 
+     RespuestaD        VARCHAR2 (200)  NOT NULL , 
+     RespuestaCorrecta VARCHAR2 (1)  NOT NULL 
     ) 
 ;
 
@@ -201,76 +190,22 @@ ALTER TABLE proyecto_schema.PreguntaTeorica
 
 CREATE TABLE proyecto_schema.Registro 
     ( 
-     Id                  INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Nombres             VARCHAR2 (50)  NOT NULL , 
-     Apellidos           VARCHAR2 (50)  NOT NULL , 
-     Direccion           VARCHAR2 (100)  NOT NULL , 
-     Identificacion      VARCHAR2 (13)  NOT NULL , 
-     Telefono            VARCHAR2 (8)  NOT NULL , 
-     Fotografia          BLOB  NOT NULL , 
-     FechaRegistro       TIMESTAMP  NOT NULL , 
-     Genero              CHAR (1)  NOT NULL , 
-     FechaNacimiento     DATE  NOT NULL , 
-     Escuela_Id          INTEGER  NOT NULL , 
-     TipoLicencia_Id     INTEGER  NOT NULL , 
-     Departamento_Nombre VARCHAR2 (50)  NOT NULL , 
-     Municipio_Nombre    VARCHAR2 (50)  NOT NULL , 
-     TipoTramite_Id      INTEGER  NOT NULL , 
-     UsuarioPersonal_Id  INTEGER  NOT NULL , 
-     Evaluacion_Id       INTEGER  NOT NULL 
-    ) 
-;
-CREATE UNIQUE INDEX proyecto_schema.Registro__IDX ON proyecto_schema.Registro 
-    ( 
-     Evaluacion_Id ASC 
+     Id              INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
+     Escuela_Id      INTEGER  NOT NULL , 
+     Centro_Id       INTEGER  NOT NULL , 
+     Municipio_Id    INTEGER  NOT NULL , 
+     Departamento_Id INTEGER  NOT NULL , 
+     Fecha           DATE  NOT NULL , 
+     TipoTramite     VARCHAR2 (50)  NOT NULL , 
+     TipoLicencia    VARCHAR2 (50)  NOT NULL , 
+     NombreCompleto  VARCHAR2 (150)  NOT NULL , 
+     Genero          CHAR (1)  NOT NULL 
     ) 
 ;
 
 ALTER TABLE proyecto_schema.Registro 
     ADD CONSTRAINT Registro_PK PRIMARY KEY ( Id ) ;
 
-CREATE TABLE proyecto_schema.Respuesta 
-    ( 
-     Id        INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Respuesta VARCHAR2 (200) , 
-     Imagen    BLOB 
-    ) 
-;
-
-ALTER TABLE proyecto_schema.Respuesta 
-    ADD CONSTRAINT Respuesta_PK PRIMARY KEY ( Id ) ;
-
-CREATE TABLE proyecto_schema.TipoLicencia 
-    ( 
-     Id          INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Abreviacion CHAR (1)  NOT NULL , 
-     Descripcion VARCHAR2 (50)  NOT NULL 
-    ) 
-;
-
-ALTER TABLE proyecto_schema.TipoLicencia 
-    ADD CONSTRAINT TipoLicencia_PK PRIMARY KEY ( Id ) ;
-
-CREATE TABLE proyecto_schema.TipoTramite 
-    ( 
-     Id          INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Descripcion VARCHAR2 (50)  NOT NULL 
-    ) 
-;
-
-ALTER TABLE proyecto_schema.TipoTramite 
-    ADD CONSTRAINT TipoTramite_PK PRIMARY KEY ( Id ) ;
-
-CREATE TABLE proyecto_schema.UsuarioPersonal 
-    ( 
-     Id        INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL , 
-     Nombres   VARCHAR2 (100)  NOT NULL , 
-     Apellidos VARCHAR2 (100)  NOT NULL 
-    ) 
-;
-
-ALTER TABLE proyecto_schema.UsuarioPersonal 
-    ADD CONSTRAINT UsuarioPersonal_PK PRIMARY KEY ( Id ) ;
 
 ALTER TABLE proyecto_schema.CentroEvaluacion 
     ADD CONSTRAINT CentroEvaluacion_Centro_FK FOREIGN KEY 
@@ -306,11 +241,44 @@ ALTER TABLE proyecto_schema.Evaluacion
 ;
 
 ALTER TABLE proyecto_schema.Evaluacion 
-    ADD CONSTRAINT Evaluacion_Instructor_FK FOREIGN KEY 
+    ADD CONSTRAINT Evaluacion_Correlativo_FK FOREIGN KEY 
     ( 
-     Instructor_Id
+     Correlativo_Id
     ) 
-    REFERENCES proyecto_schema.Instructor 
+    REFERENCES proyecto_schema.Correlativo 
+    ( 
+     Id
+    ) 
+;
+
+ALTER TABLE proyecto_schema.Evaluacion 
+    ADD CONSTRAINT Evaluacion_Departamento_FK FOREIGN KEY 
+    ( 
+     Departamento_Id
+    ) 
+    REFERENCES proyecto_schema.Departamento 
+    ( 
+     Id
+    ) 
+;
+
+ALTER TABLE proyecto_schema.Evaluacion 
+    ADD CONSTRAINT Evaluacion_Escuela_FK FOREIGN KEY 
+    ( 
+     Escuela_Id
+    ) 
+    REFERENCES proyecto_schema.Escuela 
+    ( 
+     Id
+    ) 
+;
+
+ALTER TABLE proyecto_schema.Evaluacion 
+    ADD CONSTRAINT Evaluacion_Municipio_FK FOREIGN KEY 
+    ( 
+     Municipio_Id
+    ) 
+    REFERENCES proyecto_schema.Municipio 
     ( 
      Id
     ) 
@@ -375,24 +343,23 @@ ALTER TABLE proyecto_schema.EvaluacionPTeoricas
     ) 
 ;
 
---  ERROR: FK name length exceeds maximum allowed length(30) 
-ALTER TABLE proyecto_schema.PreguntaRespuesta 
-    ADD CONSTRAINT PregResp_PregTeorica_FK FOREIGN KEY 
+ALTER TABLE proyecto_schema.Municipio 
+    ADD CONSTRAINT Municipio_Departamento_FK FOREIGN KEY 
     ( 
-     PreguntaTeorica_Id
+     Departamento_Id
     ) 
-    REFERENCES proyecto_schema.PreguntaTeorica 
+    REFERENCES proyecto_schema.Departamento 
     ( 
      Id
     ) 
 ;
 
-ALTER TABLE proyecto_schema.PreguntaRespuesta 
-    ADD CONSTRAINT PreguntaRespuesta_Respuesta_FK FOREIGN KEY 
+ALTER TABLE proyecto_schema.Registro 
+    ADD CONSTRAINT Registro_Centro_FK FOREIGN KEY 
     ( 
-     Respuesta_Id
+     Centro_Id
     ) 
-    REFERENCES proyecto_schema.Respuesta 
+    REFERENCES proyecto_schema.Centro 
     ( 
      Id
     ) 
@@ -401,11 +368,11 @@ ALTER TABLE proyecto_schema.PreguntaRespuesta
 ALTER TABLE proyecto_schema.Registro 
     ADD CONSTRAINT Registro_Departamento_FK FOREIGN KEY 
     ( 
-     Departamento_Nombre
+     Departamento_Id
     ) 
     REFERENCES proyecto_schema.Departamento 
     ( 
-     Nombre
+     Id
     ) 
 ;
 
@@ -421,55 +388,11 @@ ALTER TABLE proyecto_schema.Registro
 ;
 
 ALTER TABLE proyecto_schema.Registro 
-    ADD CONSTRAINT Registro_Evaluacion_FK FOREIGN KEY 
-    ( 
-     Evaluacion_Id
-    ) 
-    REFERENCES proyecto_schema.Evaluacion 
-    ( 
-     Id
-    ) 
-;
-
-ALTER TABLE proyecto_schema.Registro 
     ADD CONSTRAINT Registro_Municipio_FK FOREIGN KEY 
     ( 
-     Municipio_Nombre
+     Municipio_Id
     ) 
     REFERENCES proyecto_schema.Municipio 
-    ( 
-     Nombre
-    ) 
-;
-
-ALTER TABLE proyecto_schema.Registro 
-    ADD CONSTRAINT Registro_TipoLicencia_FK FOREIGN KEY 
-    ( 
-     TipoLicencia_Id
-    ) 
-    REFERENCES proyecto_schema.TipoLicencia 
-    ( 
-     Id
-    ) 
-;
-
-ALTER TABLE proyecto_schema.Registro 
-    ADD CONSTRAINT Registro_TipoTramite_FK FOREIGN KEY 
-    ( 
-     TipoTramite_Id
-    ) 
-    REFERENCES proyecto_schema.TipoTramite 
-    ( 
-     Id
-    ) 
-;
-
-ALTER TABLE proyecto_schema.Registro 
-    ADD CONSTRAINT Registro_UsuarioPersonal_FK FOREIGN KEY 
-    ( 
-     UsuarioPersonal_Id
-    ) 
-    REFERENCES proyecto_schema.UsuarioPersonal 
     ( 
      Id
     ) 
