@@ -19,6 +19,23 @@ class EstadisticasRepository {
             }
         }
     }
+
+    async getRankingEvaluaciones() {
+        let connection;
+        try {
+            connection = await db.getConnection();
+            const result = await connection.execute(
+                estadisticasQueries.getRankingEvaluaciones,
+                {},
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+            return result.rows;
+        } finally {
+            if (connection) {
+                try { await connection.close(); } catch (err) { console.error(err); }
+            }
+        }
+    }
 }
 
 module.exports = new EstadisticasRepository();

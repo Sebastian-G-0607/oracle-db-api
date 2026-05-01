@@ -14,6 +14,16 @@ class EstadisticasController {
             res.status(500).json({ error: 'Error al obtener estadísticas' });
         }
     }
+
+    async getRankingEvaluaciones(req, res) {
+        try {
+            const data = await estadisticasService.getRankingEvaluaciones();
+            res.json(data);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: 'Error al obtener el ranking de evaluaciones' });
+        }
+    }
 }
 
 module.exports = new EstadisticasController();
