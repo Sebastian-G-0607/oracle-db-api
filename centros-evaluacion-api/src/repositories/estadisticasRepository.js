@@ -1,0 +1,24 @@
+const oracledb = require('oracledb');
+const db = require('../config/db');
+const estadisticasQueries = require('../queries/estadisticasQueries');
+
+class EstadisticasRepository {
+    async getEstadisticas(centroId, escuelaId) {
+        let connection;
+        try {
+            connection = await db.getConnection();
+            const result = await connection.execute(
+                estadisticasQueries.getEstadisticasByCentroAndEscuela,
+                { centroId, escuelaId },
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+            return result.rows[0] || null;
+        } finally {
+            if (connection) {
+                try { await connection.close(); } catch (err) { console.error(err); }
+            }
+        }
+    }
+}
+
+module.exports = new EstadisticasRepository();

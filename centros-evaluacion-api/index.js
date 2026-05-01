@@ -19,6 +19,7 @@ app.use('/api/preguntas', require('./src/routes/preguntaTeoricaRoutes'));
 app.use('/api/preguntas-practico', require('./src/routes/instruccionPracticaRoutes'));
 app.use('/api/respuestas', require('./src/routes/respuestaUsuarioRoutes'));
 app.use('/api/respuestas-practico', require('./src/routes/respuestaPracticoUsuarioRoutes'));
+app.use('/api/estadisticas', require('./src/routes/estadisticasRoutes'));
 
 const PORT = process.env.PORT || 3000;
 
