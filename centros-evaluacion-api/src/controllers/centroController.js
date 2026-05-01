@@ -65,6 +65,9 @@ class CentroController {
       res.status(204).send(); // 204 No Content para eliminación exitosa
     } catch (error) {
       console.error(error);
+      if (error.errorNum === 2292) {
+        return res.status(409).json({ message: 'No se puede eliminar porque tiene datos asociados.' });
+      }
       res.status(500).json({ message: 'Internal Server Error' });
     }
   }

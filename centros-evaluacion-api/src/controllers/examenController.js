@@ -29,6 +29,12 @@ class ExamenController {
     } catch (error) {
       if (error.name === 'ZodError') return res.status(400).json({ errors: error.errors });
       console.error(error);
+      
+      // Capturar violacion de llaves unicas (Unique Constraint)
+      if (error.errorNum === 1) {
+        return res.status(409).json({ message: 'El registro ya existe. Hay un conflicto de datos duplicados.' });
+      }
+
       res.status(500).json({ message: 'Internal Server Error' });
     }
   }
@@ -41,6 +47,12 @@ class ExamenController {
     } catch (error) {
       if (error.name === 'ZodError') return res.status(400).json({ errors: error.errors });
       console.error(error);
+
+      // Capturar violacion de llaves unicas (Unique Constraint)
+      if (error.errorNum === 1) {
+        return res.status(409).json({ message: 'Los datos de la actualización entran en conflicto con un registro ya existente.' });
+      }
+
       res.status(500).json({ message: 'Internal Server Error' });
     }
   }
@@ -51,6 +63,9 @@ class ExamenController {
       res.status(204).send();
     } catch (error) {
       console.error(error);
+      if (error.errorNum === 2292) {
+        return res.status(409).json({ message: 'No se puede eliminar porque tiene datos asociados.' });
+      }
       res.status(500).json({ message: 'Internal Server Error' });
     }
   }
