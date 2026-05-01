@@ -1,16 +1,32 @@
-version: '3.8'
-
 services:
   oracle-db:
     image: gvenzl/oracle-xe:latest
     container_name: oracle-db-p2
     environment:
-      - ORACLE_PASSWORD=${DB_PASSWORD}
+      ORACLE_PASSWORD: ${DB_PASSWORD}
     ports:
       - "1521:1521"
     volumes:
       - oracle_data:/opt/oracle/oradata
-      - ./ddl.sql:/container-entrypoint-initdb.d/ddl.sql
+      - ./database/ddl.sql:/container-entrypoint-initdb.d/ddl.sql
+
+  centros-evaluacion-api:
+    build:
+      context: ./centros-evaluacion-api
+      dockerfile: Dockerfile
+    container_name: centros-evaluacion-api
+    environment:
+      NODE_ENV: production
+      DB_SERVER: oracle-db
+      DB_PORT: ${DB_PORT}
+      DB_CENTROS_EVALUACION: ${DB_CENTROS_EVALUACION}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - oracle-db
+    restart: unless-stopped
 
 volumes:
   oracle_data:
